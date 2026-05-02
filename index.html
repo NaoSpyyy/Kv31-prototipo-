@@ -1,0 +1,658 @@
+
+html_content = """<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCP Foundation — Documento KV-31</title>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #f0ebe0;
+            --paper-dark: #e8e2d4;
+            --ink: #1a1a1a;
+            --redacted: #1a1a1a;
+            --stamp-red: #8b0000;
+            --stamp-blue: #1a3a5c;
+            --classified: #8b0000;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #2a2a2a;
+            font-family: 'Courier Prime', 'Courier New', monospace;
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .folder {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #c4b896;
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 
+                0 0 0 2px #8b7355,
+                0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .folder-tab {
+            background: #c4b896;
+            display: inline-block;
+            padding: 8px 30px;
+            margin-left: 30px;
+            border-radius: 8px 8px 0 0;
+            font-family: 'Special Elite', cursive;
+            font-size: 14px;
+            color: #4a3f2a;
+            letter-spacing: 2px;
+            border: 2px solid #8b7355;
+            border-bottom: none;
+            position: relative;
+            top: 2px;
+        }
+
+        .document {
+            background: var(--paper);
+            padding: 50px 60px;
+            position: relative;
+            box-shadow: 
+                inset 0 0 60px rgba(0,0,0,0.03),
+                0 2px 8px rgba(0,0,0,0.1);
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 28px,
+                    rgba(0,0,0,0.03) 28px,
+                    rgba(0,0,0,0.03) 29px
+                );
+        }
+
+        .document::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .document::after {
+            content: '';
+            position: absolute;
+            bottom: 80px;
+            right: 60px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid rgba(139, 90, 43, 0.08);
+            box-shadow: 
+                inset 0 0 20px rgba(139, 90, 43, 0.06),
+                0 0 0 8px rgba(139, 90, 43, 0.03),
+                0 0 0 16px rgba(139, 90, 43, 0.02);
+            pointer-events: none;
+            transform: rotate(-15deg);
+        }
+
+        .header-stamp {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .scp-logo {
+            font-family: 'Special Elite', cursive;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: #555;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .scp-logo span {
+            display: block;
+            font-size: 28px;
+            letter-spacing: 8px;
+            color: var(--ink);
+            margin: 5px 0;
+        }
+
+        .classification-banner {
+            background: var(--classified);
+            color: #fff;
+            text-align: center;
+            padding: 6px 20px;
+            font-family: 'Special Elite', cursive;
+            font-size: 16px;
+            letter-spacing: 6px;
+            margin: 15px 0;
+            transform: rotate(-0.5deg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .classification-banner::before,
+        .classification-banner::after {
+            content: '★';
+            margin: 0 15px;
+            font-size: 12px;
+        }
+
+        .doc-meta {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0 30px;
+            font-size: 12px;
+            color: #555;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 15px;
+        }
+
+        .doc-meta span {
+            display: block;
+        }
+
+        .doc-meta .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 2px;
+        }
+
+        .doc-meta .value {
+            font-weight: bold;
+            color: var(--ink);
+        }
+
+        .redacted {
+            background: var(--redacted);
+            color: var(--redacted);
+            padding: 0 4px;
+            user-select: none;
+            border-radius: 1px;
+        }
+
+        h1 {
+            font-family: 'Special Elite', cursive;
+            font-size: 22px;
+            text-align: center;
+            margin: 25px 0 15px;
+            letter-spacing: 2px;
+            line-height: 1.4;
+        }
+
+        h1 .subtitle {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+
+        .separator {
+            text-align: center;
+            margin: 20px 0;
+            color: #999;
+            font-size: 12px;
+            letter-spacing: 8px;
+        }
+
+        .content-section {
+            margin: 25px 0;
+            text-align: justify;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .content-section p {
+            margin-bottom: 15px;
+            text-indent: 30px;
+        }
+
+        .content-section p:first-child {
+            text-indent: 0;
+        }
+
+        .highlight-box {
+            border: 2px solid #333;
+            padding: 15px 20px;
+            margin: 20px 0;
+            background: rgba(0,0,0,0.02);
+            position: relative;
+        }
+
+        .highlight-box::before {
+            content: 'NOTA TÉCNICA';
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: var(--paper);
+            padding: 0 10px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .factors-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+
+        .factors-list li {
+            padding: 8px 0 8px 30px;
+            position: relative;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .factors-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--stamp-red);
+            font-weight: bold;
+        }
+
+        .cost-section {
+            margin: 25px 0;
+            padding: 15px 20px;
+            border-left: 4px solid var(--stamp-red);
+            background: rgba(139, 0, 0, 0.03);
+        }
+
+        .cost-section .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--stamp-red);
+            margin-bottom: 5px;
+        }
+
+        .warning-box {
+            border: 2px dashed var(--stamp-red);
+            padding: 20px;
+            margin: 25px 0;
+            text-align: center;
+            background: rgba(139, 0, 0, 0.02);
+        }
+
+        .warning-box .warning-title {
+            font-family: 'Special Elite', cursive;
+            color: var(--stamp-red);
+            font-size: 16px;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .pending-stamp {
+            display: inline-block;
+            border: 3px solid #b8860b;
+            color: #b8860b;
+            padding: 8px 25px;
+            font-family: 'Special Elite', cursive;
+            font-size: 18px;
+            letter-spacing: 4px;
+            transform: rotate(-5deg);
+            margin: 20px 0;
+            opacity: 0.8;
+        }
+
+        .footer-stamps {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+        }
+
+        .page-number {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: #999;
+            letter-spacing: 2px;
+        }
+
+        /* ============ SEPARATE PAPER ATTACHMENT ============ */
+        .attachment-wrapper {
+            margin-top: 50px;
+            position: relative;
+        }
+
+        .paper-clip {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            width: 50px;
+            height: 80px;
+        }
+
+        .paper-clip svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.3));
+        }
+
+        .separate-paper {
+            background: var(--paper);
+            padding: 40px 50px;
+            position: relative;
+            box-shadow: 
+                0 4px 15px rgba(0,0,0,0.15),
+                0 1px 3px rgba(0,0,0,0.1);
+            transform: rotate(0.8deg);
+            margin: 0 20px;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 26px,
+                    rgba(0,0,0,0.025) 26px,
+                    rgba(0,0,0,0.025) 27px
+                );
+        }
+
+        .separate-paper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 50px 50px 0;
+            border-color: transparent #d4cdb8 transparent transparent;
+            box-shadow: -2px 2px 3px rgba(0,0,0,0.1);
+        }
+
+        .separate-paper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .attachment-label {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .attachment-label .clip-text {
+            font-family: 'Special Elite', cursive;
+            font-size: 11px;
+            color: #666;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .attachment-label h2 {
+            font-family: 'Special Elite', cursive;
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: var(--ink);
+        }
+
+        .attachment-label .file-ref {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        /* Blueprint image - sideways, clickable */
+        .blueprint-image-wrapper {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .blueprint-image {
+            max-width: 90%;
+            height: auto;
+            border: 2px solid #333;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.5s ease, box-shadow 0.4s ease, z-index 0.5s ease;
+            /* Rotated sideways by default */
+            transform: rotate(-90deg) scale(0.95);
+            transform-origin: center center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .blueprint-image:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .blueprint-image.active {
+            transform: rotate(0deg) scale(1.2);
+            z-index: 1000;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+        }
+
+        /* Overlay escuro quando imagem está ativa */
+        .blueprint-image.active::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+
+        .click-hint {
+            text-align: center;
+            font-size: 11px;
+            color: #888;
+            margin-top: 10px;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .attachment-footer {
+            text-align: right;
+            margin-top: 20px;
+            font-size: 10px;
+            color: #999;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tape {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 120px;
+            height: 30px;
+            background: rgba(255, 255, 200, 0.4);
+            border: 1px solid rgba(200, 180, 100, 0.3);
+            z-index: 5;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-family: 'Special Elite', cursive;
+            font-size: 80px;
+            color: rgba(139, 0, 0, 0.04);
+            pointer-events: none;
+            z-index: 0;
+            letter-spacing: 10px;
+            user-select: none;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .folder {
+                box-shadow: none;
+                background: none;
+                padding: 0;
+            }
+            .watermark {
+                color: rgba(139, 0, 0, 0.08);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="watermark">CONFIDENCIAL</div>
+    
+    <div class="folder">
+        <div class="folder-tab">KV-31</div>
+        
+        <div class="document">
+            <div class="header-stamp">
+                <div class="scp-logo">
+                    Secure. Contain. Protect.
+                    <span>SCP FOUNDATION</span>
+                    Departamento de Pesquisa e Desenvolvimento
+                </div>
+                <div class="classification-banner">CLASSIFICADO — NÍVEL 3</div>
+            </div>
+
+            <div class="doc-meta">
+                <div>
+                    <span class="label">Documento</span>
+                    <span class="value">KV-31/PROT</span>
+                </div>
+                <div>
+                    <span class="label">Data</span>
+                    <span class="value">██/██/20██</span>
+                </div>
+                <div>
+                    <span class="label">Autor</span>
+                    <span class="value">Dr. Ethan Cooper</span>
+                </div>
+                <div>
+                    <span class="label">Revisão</span>
+                    <span class="value">v1.0</span>
+                </div>
+            </div>
+
+            <h1>
+                PROTÓTIPO — SISTEMA DE DISTORÇÃO MAGNÉTICA DE BAIXA PROXIMIDADE
+                <span class="subtitle">(Low-Proximity Magnetic Distortion System)</span>
+            </h1>
+
+            <div class="separator">◆ ◆ ◆</div>
+
+            <div class="content-section">
+                <p>O protótipo consiste em um sistema experimental projetado para concentrar campos eletromagnéticos de alta intensidade em um único ponto no espaço.</p>
+
+                <p>A estrutura é composta por oito emissores posicionados ao redor de um ponto central, todos direcionados para a mesma coordenada. No centro, é colocado um objeto de teste, utilizado para observar os efeitos do sistema durante a ativação.</p>
+
+                <p>Quando energizados, os emissores geram campos que se sobrepõem, impedindo a dissipação normal da energia. Isso resulta em uma concentração extrema no ponto focal, causando uma instabilidade localizada no espaço.</p>
+
+                <p>O objetivo principal do protótipo é verificar se essa instabilidade é capaz de provocar deslocamento espacial controlado de matéria, possibilitando a conexão entre regiões distintas do espaço através de pontos de instabilidade.</p>
+
+                <p>O projeto encontra-se em fase inicial de validação teórica e estrutural, sem testes realizados até o momento.</p>
+            </div>
+
+            <div class="highlight-box">
+                <p style="text-indent: 0;">O funcionamento do sistema depende diretamente de dois fatores:</p>
+                <ul class="factors-list">
+                    <li><strong>Fornecimento contínuo de energia</strong>, responsável por manter a intensidade dos campos.</li>
+                    <li><strong>Sincronização precisa dos emissores</strong>, necessária para garantir que o ponto focal permaneça estável.</li>
+                </ul>
+                <p style="text-indent: 0; margin-top: 10px;">A unidade central integra tanto a distribuição de energia quanto o controle de sincronização, sendo responsável pelo funcionamento coordenado de todos os emissores.</p>
+            </div>
+
+            <div class="cost-section">
+                <div class="label">Estimativa de Custo</div>
+                <p style="text-indent: 0;">O custo estimado para a construção do protótipo é de aproximadamente <strong>US$ 800.000 a US$ 1.500.000</strong>, considerando a fabricação dos emissores, sistemas de controle, infraestrutura elétrica e ajustes de precisão necessários para operação.</p>
+            </div>
+
+            <div class="warning-box">
+                <div class="warning-title">⚠ AVISO DE SEGURANÇA</div>
+                <p>Devido à natureza experimental e à ausência de testes práticos, o comportamento do sistema é considerado imprevisível, apresentando riscos associados à instabilidade espacial e possível perda de controle do ponto focal.</p>
+            </div>
+
+            <div class="footer-stamps">
+                <div style="text-align: right; width: 100%;">
+                    <div style="font-size: 10px; color: #888; margin-bottom: 5px;">Código de Verificação</div>
+                    <div style="font-family: 'Special Elite', cursive; font-size: 14px;">KV-31-PROT-<span class="redacted">████</span></div>
+                </div>
+            </div>
+
+            <div class="page-number">— PÁGINA 1 DE 2 —</div>
+        </div>
+
+        <!-- SEPARATE PAPER ATTACHMENT -->
+        <div class="attachment-wrapper">
+            <div class="paper-clip">
+                <svg viewBox="0 0 50 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 75 C15 75, 5 70, 5 55 L5 20 C5 10, 15 5, 25 5 C35 5, 45 10, 45 20 L45 50 C45 58, 38 62, 32 62 C26 62, 20 58, 20 50 L20 25" 
+                          stroke="#888" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M15 75 C15 75, 5 70, 5 55 L5 20 C5 10, 15 5, 25 5 C35 5, 45 10, 45 20 L45 50 C45 58, 38 62, 32 62 C26 62, 20 58, 20 50 L20 25" 
+                          stroke="#aaa" stroke-width="1" fill="none" stroke-linecap="round" transform="translate(1,1)" opacity="0.5"/>
+                </svg>
+            </div>
+            
+            <div class="tape"></div>
+
+            <div class="separate-paper">
+                <div class="attachment-label">
+                    <div class="clip-text">Anexo ao Documento KV-31/PROT</div>
+                    <h2>PLANTA KV-31</h2>
+                    <div class="file-ref">Arquivo: plantakv31</div>
+                </div>
+
+                <div class="blueprint-image-wrapper">
+                    <img src="plantakv31.png" alt="Planta KV-31 — Protótipo Threshold" class="blueprint-image" id="blueprintImg">
+                </div>
+
+                <div class="click-hint"></div>
+
+                <div class="attachment-footer">
+                   
+                </div>
+
+                <div class="page-number">— PÁGINA 2 DE 2 —</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const img = document.getElementById('blueprintImg');
+        img.addEventListener('click', function() {
+            this.classList.toggle('active');
+        });
+    </script>
+</body>
+</html>"""
+
